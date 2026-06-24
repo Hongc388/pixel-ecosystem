@@ -11,7 +11,6 @@ TODO(Stage 1):
 
 from typing import NamedTuple
 
-from src.organism import Organism
 
 
 class Position(NamedTuple):
@@ -24,17 +23,30 @@ class Grid:
         self.width = width
         self.height = height
         # TODO: choose your underlying storage and initialize it
-        self.cells: dict[Position, Organism] = {}
+        self.cells: dict[Position, "Organism"] = {}
         # self.cell: List[List[Organism|None]] = [[None for _ in range(width)] for _ in range(height)]
 
-    def get(self, pos: Position):
-        raise NotImplementedError
+    def get(self, pos: Position) -> "Organism | None":
+        return self.cells.get(pos)
 
-    def set(self, pos: Position, organism) -> None:
-        raise NotImplementedError
+    def set(self, pos: Position, organism:"Organism") -> None:
+        if organism == None:
+            self.cells.pop(pos, None)
+        else:
+            self.cells[pos] = organism
 
     def neighbors(self, pos: Position) -> list[Position]:
-        raise NotImplementedError
+        candidates = [
+            Position(pos.x + 1, pos.y),
+            Position(pos.x - 1, pos.y),
+            Position(pos.x, pos.y + 1),
+            Position(pos.x, pos.y - 1),
+        ]
+
+        return [
+            p for p in candidates
+            if 0 <= p.x < self.width and 0 <= p.y < self.height
+        ]
 
     def is_empty(self, pos: Position) -> bool:
-        raise NotImplementedError
+        return self.get(pos) is None
