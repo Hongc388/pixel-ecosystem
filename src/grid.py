@@ -11,6 +11,8 @@ TODO(Stage 1):
 
 from typing import NamedTuple
 
+from src.organism import Organism
+
 
 class Position(NamedTuple):
     x: int
@@ -22,6 +24,8 @@ class Grid:
         self.width = width
         self.height = height
         # TODO: choose your underlying storage and initialize it
+        self.cells: dict[Position, Organism] = {}
+        # self.cell: List[List[Organism|None]] = [[None for _ in range(width)] for _ in range(height)]
 
     def get(self, pos: Position):
         raise NotImplementedError

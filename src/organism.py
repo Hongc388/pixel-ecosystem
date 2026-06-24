@@ -12,12 +12,17 @@ TODO(Stage 1):
 
 from dataclasses import dataclass
 from enum import Enum
+from .grid import Position
 
 
 class Species(Enum):
-    pass  # TODO: add members
+    PLANT = "plant"
+    HERBIVORE = "herbivore"
+    PREDATOR = "predator"
 
 
 @dataclass
 class Organism:
-    pass  # TODO: add fields
+    species: Species
+    energy: float
+    position: "Position"  # see grid.py for Position type
