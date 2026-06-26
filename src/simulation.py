@@ -13,9 +13,11 @@ TODO(Stage 3 - State & collections):
 - Add a method `population_counts() -> dict[Species, int]`.
 """
 
+from collections import Counter
 from .grid import Grid, Position
-from .organism import Species
+from .organism import Species, Organism
 import random
+
 
 
 class Simulation:
@@ -30,20 +32,19 @@ class Simulation:
     }
 
     def step(self) -> None:
-        for organism in self.organisms:
+        for organism in list(self.organisms):
+            if organism not in self.organisms:  # killed earlier this tick
+                continue
             prey_species = self.PREY_OF.get(organism.species)
             if prey_species is None:
                 self._step_plant(organism)
             else:
                 self._step_animal(organism, prey_species)
+            if organism in self.organisms:  # check if still alive
+                self._maybe_reproduce(organism, threshold=5.0, cost=2.0)
 
     def population_counts(self) -> dict:
-        raise NotImplementedError
-
-    def run(self, ticks: int) -> None:
-        for _ in range(ticks):
-            self.step()
-            self.history.append(self.population_counts())
+        return Counter(organism.species for organism in self.organisms)
 
     def _step_plant(self, plant) -> None:
         if plant.energy <= 0:
@@ -64,9 +65,14 @@ class Simulation:
             # eat a random prey
             prey_pos = random.choice(prey_positions)
             prey = self.grid.get(prey_pos)
-            animal.energy += prey.energy  # gain energy from eating
-            self._dead(prey)  # remove the prey from the simulation
-            self._move(animal, prey_pos)  # move to the prey's position
+            if prey_species == Species.PLANT:
+                bite = min(prey.energy, 1.0)  # eat up to 1 energy
+                animal.energy += bite
+                prey.energy -= bite
+            else:
+                animal.energy += prey.energy
+                self._dead(prey)
+                self._move(animal, prey_pos)  # move to the prey's position
         else:
             # move to a random neighboring empty cell
             empty_positions = [
@@ -77,10 +83,31 @@ class Simulation:
                 self._move(animal, new_pos)
 
     def _dead(self, organism) -> None:
-        self.grid.set(organism.position, None)
+        if self.grid.get(organism.position) is organism:
+            self.grid.set(organism.position, None)
         self.organisms.remove(organism)
     
     def _move(self, organism, new_pos: Position) -> None:
         self.grid.set(organism.position, None)
         organism.position = new_pos
         self.grid.set(new_pos, organism)
+        organism.energy -= 0.2  # moving costs energy
+
+    def _maybe_reproduce(self, organism, threshold: float, cost: float) -> None:
+        if organism.energy < threshold:
+            return
+        empty_neighbors = [
+            pos for pos in self.grid.neighbors(organism.position) 
+            if self.grid.is_empty(pos)]
+        if not empty_neighbors:
+            return
+        offspring_pos = random.choice(empty_neighbors)
+        offspring = Organism(species=organism.species, energy = cost, position=offspring_pos)
+        organism.energy -= cost
+        self.grid.set(offspring_pos, offspring)
+        self.organisms.append(offspring)
+
+    def run(self, ticks: int) -> None:
+        for _ in range(ticks):
+            self.step()
+            self.history.append(self.population_counts())

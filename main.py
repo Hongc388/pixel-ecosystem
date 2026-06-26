@@ -7,12 +7,35 @@ TODO: once Stage 1-2 are implemented, wire this up to:
 """
 
 from src.simulation import Simulation
+from src.grid import Position
+from src.organism import Organism, Species
+import random
 
 
 def main() -> None:
-    sim = Simulation(width=20, height=10)
-    raise NotImplementedError("Seed the simulation and run it")
+    random.seed(42) # to make the simulation deterministic for testing
 
+    sim = Simulation(width=20, height=10)
+
+    # Seed the grid with some initial organisms
+    for _ in range(10):
+        pos = Position(random.randint(0, 19), random.randint(0, 9))
+        if sim.grid.is_empty(pos):
+            sim.grid.set(pos, Organism(species=Species.PLANT, energy=5.0, position=pos))
+            sim.organisms.append(sim.grid.get(pos))
+    for _ in range(5):
+        pos = Position(random.randint(0, 19), random.randint(0, 9))
+        if sim.grid.is_empty(pos):
+            sim.grid.set(pos, Organism(species=Species.HERBIVORE, energy=10.0, position=pos))
+            sim.organisms.append(sim.grid.get(pos))
+    for _ in range(2):
+        pos = Position(random.randint(0, 19), random.randint(0, 9))
+        if sim.grid.is_empty(pos):
+            sim.grid.set(pos, Organism(species=Species.PREDATOR, energy=15.0, position=pos))
+            sim.organisms.append(sim.grid.get(pos))
+    
+    sim.run(ticks=35)
+    print("Final population counts:", sim.population_counts())
 
 if __name__ == "__main__":
     main()

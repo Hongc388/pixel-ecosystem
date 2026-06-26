@@ -29,8 +29,8 @@ class Grid:
     def get(self, pos: Position) -> "Organism | None":
         return self.cells.get(pos)
 
-    def set(self, pos: Position, organism:"Organism") -> None:
-        if organism == None:
+    def set(self, pos: Position, organism:"Organism | None") -> None:
+        if organism is None:
             self.cells.pop(pos, None)
         else:
             self.cells[pos] = organism
