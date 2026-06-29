@@ -65,6 +65,17 @@ pixel-ecosystem/
 
 ### Architecture goals
 
+#### Realism system
+All realistic behaviours build on each other in this order — each layer depends on the one above it:
+
+| Layer | Feature | Description |
+|-------|---------|-------------|
+| 1 | **Per-individual traits** | Each organism has `speed`, `perception`, `size`, `aggression` — the data that drives all decisions below |
+| 2 | **Sensory system** | Organisms only perceive cells within their `perception` range; blind to threats outside it |
+| 3 | **Decision-making movement** | Herbivore sees predator → flee; sees plant → approach; predator sees prey → chase; nothing in range → wander |
+| 4 | **Combat probability** | Predator catching prey isn't guaranteed — larger/more aggressive predator wins more often; small prey occasionally escapes |
+| 5 | **Gestation & parental care** | Mating triggers a gestation period (N ticks); offspring born after; parent stays nearby for M ticks with reduced movement, making them vulnerable |
+
 #### Agent-based design
 Each species becomes its own subclass with an `act(grid)` method:
 
@@ -116,9 +127,46 @@ On reproduction, offspring inherit parent traits with a small random mutation �
 | Feature | Description |
 |---------|-------------|
 | **Water flow** | Water spreads from high to low elevation, forming rivers and lakes dynamically |
-| **Weather system** | Rain boosts plant growth; drought and temperature swings drain energy |
+| **Weather system** | Driven by a full cause-and-effect chain (see below) |
 | **Climate zones & biomes** | Different grid regions produce coexisting ecosystems (rainforest, desert, tundra, savanna) |
 | **Procedural map generation** | Terrain, water, and elevation generated automatically each run |
+
+#### Weather cause-and-effect chain
+
+Weather is not random — each change happens for a reason and cascades into the ecosystem:
+
+```
+Season
+  └─► Sun intensity → Temperature
+        └─► Temperature + soil moisture → Evaporation → Humidity
+              └─► Humidity + elevation → Precipitation (rain / snow / drought)
+                    └─► Soil moisture
+                          └─► Plant growth rate
+                                └─► Herbivore food supply
+                                      └─► Herbivore population
+                                            └─► Predator food supply
+                                                  └─► Predator population
+```
+
+**Weather events and their effects:**
+
+| Event | Triggers | Effect on ecosystem |
+|-------|----------|---------------------|
+| **Rain** | High humidity | Soil moisture rises, plants grow faster, rivers fill |
+| **Drought** | Low humidity + high temperature | Soil dries, plants die, herbivores starve, predators collapse |
+| **Flood** | Heavy rain + low elevation | Animals displaced, some drown, seeds spread further downstream |
+| **Storm** | Low pressure system | Wind carries seeds long distances, some organisms take damage |
+| **Snow / Cold snap** | Winter + low temperature | Animals burn more energy per tick just to stay warm |
+| **Heatwave** | Summer + high pressure | Water evaporates faster, animals reduce movement to conserve energy |
+
+**Pressure systems:**
+Weather has momentum — high pressure moves across the map bringing dry sunny conditions, low pressure bringing storms. Weather cannot flip randomly each tick; it transitions gradually based on the current pressure state.
+
+**Terrain interactions:**
+- Mountains block incoming rain (rain shadow — dry side on the other face)
+- Rivers rise faster after heavy rain, flood low-elevation cells first
+- Forests slow evaporation, keeping soil moist longer
+- Open desert amplifies temperature swings between day and night
 
 ### Long-term — Simulation Infrastructure
 
@@ -135,10 +183,12 @@ On reproduction, offspring inherit parent traits with a small random mutation �
 
 ```
 1. Agent-based refactor + per-individual traits
-2. Sexual reproduction + aging + energy decay
-3. Seasons + terrain
-4. Genetics & natural selection
-5. Food web + social behaviour + disease
-6. Weather + water flow + biomes
-7. Procedural maps + config + save/load + stats dashboard
+2. Sensory system + decision-making movement
+3. Combat probability + gestation & parental care
+4. Sexual reproduction + aging + energy decay
+5. Seasons + terrain
+6. Genetics & natural selection
+7. Food web + social behaviour + disease
+8. Weather + water flow + biomes
+9. Procedural maps + config + save/load + stats dashboard
 ```
