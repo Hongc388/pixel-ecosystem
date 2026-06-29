@@ -9,6 +9,7 @@ TODO: once Stage 1-2 are implemented, wire this up to:
 from src.simulation import Simulation
 from src.grid import Position
 from src.organism import Organism, Species
+from src.visualize import run_animation
 import random
 
 
@@ -34,7 +35,7 @@ def main() -> None:
             sim.grid.set(pos, Organism(species=Species.PREDATOR, energy=15.0, position=pos))
             sim.organisms.append(sim.grid.get(pos))
     
-    sim.run(ticks=35)
+    run_animation(sim, tick=100)
     print("Final population counts:", sim.population_counts())
 
 if __name__ == "__main__":
