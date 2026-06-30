@@ -12,6 +12,7 @@ TODO(Stage 1):
 
 from dataclasses import dataclass
 from enum import Enum
+
 from .grid import Position
 
 

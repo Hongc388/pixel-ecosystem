@@ -13,11 +13,11 @@ TODO(Stage 3 - State & collections):
 - Add a method `population_counts() -> dict[Species, int]`.
 """
 
-from collections import Counter
-from .grid import Grid, Position
-from .organism import Species, Organism
 import random
+from collections import Counter
 
+from .grid import Grid, Position
+from .organism import Organism, Species
 
 
 class Simulation:
@@ -51,7 +51,7 @@ class Simulation:
             self._dead(plant)
             return
         plant.energy += 0.1  # Plants gain energy each tick
-    
+
     def _step_animal(self, animal, prey_species) -> None:
         # check if dead
         if animal.energy <= 0:
@@ -59,8 +59,10 @@ class Simulation:
             return
         # check for prey in neighboring cells
         prey_positions = [
-            pos for pos in self.grid.neighbors(animal.position) 
-            if self.grid.get(pos) and self.grid.get(pos).species == prey_species]
+            pos
+            for pos in self.grid.neighbors(animal.position)
+            if self.grid.get(pos) and self.grid.get(pos).species == prey_species
+        ]
         if prey_positions:
             # eat a random prey
             prey_pos = random.choice(prey_positions)
@@ -76,8 +78,10 @@ class Simulation:
         else:
             # move to a random neighboring empty cell
             empty_positions = [
-                pos for pos in self.grid.neighbors(animal.position) 
-                if self.grid.is_empty(pos)]
+                pos
+                for pos in self.grid.neighbors(animal.position)
+                if self.grid.is_empty(pos)
+            ]
             if empty_positions:
                 new_pos = random.choice(empty_positions)
                 self._move(animal, new_pos)
@@ -86,7 +90,7 @@ class Simulation:
         if self.grid.get(organism.position) is organism:
             self.grid.set(organism.position, None)
         self.organisms.remove(organism)
-    
+
     def _move(self, organism, new_pos: Position) -> None:
         self.grid.set(organism.position, None)
         organism.position = new_pos
@@ -97,12 +101,16 @@ class Simulation:
         if organism.energy < threshold:
             return
         empty_neighbors = [
-            pos for pos in self.grid.neighbors(organism.position) 
-            if self.grid.is_empty(pos)]
+            pos
+            for pos in self.grid.neighbors(organism.position)
+            if self.grid.is_empty(pos)
+        ]
         if not empty_neighbors:
             return
         offspring_pos = random.choice(empty_neighbors)
-        offspring = Organism(species=organism.species, energy = cost, position=offspring_pos)
+        offspring = Organism(
+            species=organism.species, energy=cost, position=offspring_pos
+        )
         organism.energy -= cost
         self.grid.set(offspring_pos, offspring)
         self.organisms.append(offspring)

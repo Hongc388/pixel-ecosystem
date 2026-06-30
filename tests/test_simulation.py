@@ -17,6 +17,7 @@ def place(sim, species, energy, x, y):
 
 # --- _dead ---
 
+
 def test_dead_removes_from_organisms():
     sim = make_sim()
     org = place(sim, Species.PLANT, 5.0, 1, 1)
@@ -32,6 +33,7 @@ def test_dead_clears_grid_cell():
 
 
 # --- _move ---
+
 
 def test_move_updates_position():
     sim = make_sim()
@@ -65,6 +67,7 @@ def test_move_occupies_new_cell():
 
 # --- plant behavior ---
 
+
 def test_plant_gains_energy():
     sim = make_sim()
     plant = place(sim, Species.PLANT, 5.0, 0, 0)
@@ -81,16 +84,18 @@ def test_plant_dies_when_energy_zero():
 
 # --- zombie guard ---
 
+
 def test_dead_organism_skipped_in_step():
     sim = make_sim()
     plant = place(sim, Species.PLANT, 5.0, 0, 0)
-    herb = place(sim, Species.HERBIVORE, 10.0, 0, 1)
+    _herb = place(sim, Species.HERBIVORE, 10.0, 0, 1)
     sim._dead(plant)
     # step should not crash even though plant is in snapshot but already dead
     sim.step()
 
 
 # --- predator eats herbivore: predator must not be wiped when herbivore dies next tick ---
+
 
 def test_predator_survives_after_eating_herbivore():
     sim = make_sim()
@@ -109,6 +114,7 @@ def test_predator_survives_after_eating_herbivore():
 
 
 # --- population counts ---
+
 
 def test_population_counts():
     sim = make_sim()

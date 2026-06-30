@@ -9,8 +9,12 @@ TODO(Stage 1):
 - Add methods: get(pos), set(pos, organism), neighbors(pos), is_empty(pos).
 """
 
-from typing import NamedTuple
+from __future__ import annotations
 
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from .organism import Organism
 
 
 class Position(NamedTuple):
@@ -29,7 +33,7 @@ class Grid:
     def get(self, pos: Position) -> "Organism | None":
         return self.cells.get(pos)
 
-    def set(self, pos: Position, organism:"Organism | None") -> None:
+    def set(self, pos: Position, organism: "Organism | None") -> None:
         if organism is None:
             self.cells.pop(pos, None)
         else:
@@ -44,8 +48,7 @@ class Grid:
         ]
 
         return [
-            p for p in candidates
-            if 0 <= p.x < self.width and 0 <= p.y < self.height
+            p for p in candidates if 0 <= p.x < self.width and 0 <= p.y < self.height
         ]
 
     def is_empty(self, pos: Position) -> bool:
