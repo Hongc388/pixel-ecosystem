@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Ecosystem — Experiment & Monitor</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8f9fa;
+    color: #1a1a2e;
+    line-height: 1.7;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1b2a4a 60%, #1a3a5c 100%);
+    color: #fff;
+    padding: 60px 40px;
+    text-align: center;
+  }
+  header h1 { font-size: 2.6rem; letter-spacing: 2px; margin-bottom: 10px; }
+  header p  { font-size: 1.05rem; color: #a8c0d8; max-width: 700px; margin: 0 auto; }
+
+  nav {
+    background: #0d1b2a;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav a {
+    color: #a8c0d8;
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+  }
+  nav a:hover { background: #1a3a5c; color: #fff; }
+  nav a.back  { color: #64d8cb; font-weight: 600; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  section { margin-bottom: 60px; }
+
+  h2 {
+    font-size: 1.6rem;
+    color: #0d1b2a;
+    border-left: 5px solid #64d8cb;
+    padding-left: 14px;
+    margin-bottom: 24px;
+  }
+  h3 { font-size: 1.1rem; color: #1b2a4a; margin: 28px 0 12px; }
+  h4 { font-size: 0.9rem; color: #444; margin: 16px 0 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; }
+  p  { margin-bottom: 12px; color: #333; }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-top: 4px solid #64d8cb;
+  }
+  .card h3 { margin-top: 0; font-size: 1rem; }
+  .card ul  { padding-left: 18px; color: #555; font-size: 0.88rem; }
+  .card ul li { margin-bottom: 6px; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-top: 16px;
+    font-size: 0.88rem;
+  }
+  th { background: #0d1b2a; color: #fff; padding: 12px 16px; text-align: left; }
+  td { padding: 10px 16px; border-bottom: 1px solid #f0f0f0; color: #444; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9fa; }
+
+  /* Code */
+  pre {
+    background: #0d1b2a;
+    color: #a8c0d8;
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+  code { font-family: "Fira Code", "Courier New", monospace; }
+  .kw { color: #64d8cb; }
+  .st { color: #a8e6cf; }
+  .nm { color: #f8b739; }
+  .cm { color: #4a6a7a; font-style: italic; }
+  .cl { color: #e94560; }
+
+  /* Diagram */
+  .diagram {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-top: 16px;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  /* Layer stack */
+  .layer-stack { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+  .layer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    color: #fff;
+  }
+  .layer-label {
+    font-weight: 700;
+    font-size: 0.85rem;
+    min-width: 130px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .layer-desc { font-size: 0.88rem; opacity: 0.9; }
+  .l1 { background: #1a3a5c; }
+  .l2 { background: #1b4a6a; }
+  .l3 { background: #1a5c7a; }
+
+  /* Panel grid */
+  .panel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .panel {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .panel-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .existing { background: #d5f5e3; color: #1e8449; }
+  .new      { background: #d6eaf8; color: #1a5276; }
+  .panel h4 { margin: 0 0 6px; font-size: 0.95rem; color: #1a1a2e; }
+  .panel p  { margin: 0; font-size: 0.83rem; color: #666; }
+
+  /* Experiment steps */
+  .exp-steps { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .exp-step {
+    display: flex;
+    gap: 16px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    align-items: flex-start;
+  }
+  .step-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: #0d1b2a;
+    color: #64d8cb;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-weight: 700;
+  }
+  .exp-step b { display: block; margin-bottom: 4px; color: #0d1b2a; }
+  .exp-step p { margin: 0; font-size: 0.87rem; color: #666; }
+
+  /* Metric cards */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .metric {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    border-left: 4px solid #64d8cb;
+  }
+  .metric-name { font-size: 0.8rem; font-weight: 700; color: #0d1b2a; text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-desc { font-size: 0.82rem; color: #666; margin-top: 4px; }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #999;
+    font-size: 0.85rem;
+    border-top: 1px solid #e0e0e0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔬 Experiment & Monitor</h1>
+  <p>The scientific method applied to the Pixel Ecosystem — how to design experiments, collect data, and evaluate evolutionary and ecological hypotheses.</p>
+</header>
+
+<nav>
+  <a href="SPEC.html" class="back">← Spec</a>
+  <a href="#overview">Overview</a>
+  <a href="#angles">Observation Angles</a>
+  <a href="#variables">Variable Separation</a>
+  <a href="#genetic">Genetic View</a>
+  <a href="#monitor">Monitor System</a>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#metrics">Metrics</a>
+  <a href="#design">Experiment Design</a>
+  <a href="#scenarios">Scenarios</a>
+  <a href="#export">Data Export</a>
+</nav>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>The Pixel Ecosystem is not just a simulation — it is a platform for evaluating hypotheses about evolution, adaptation, and ecological balance. This document describes how to collect data, design controlled experiments, and interpret results.</p>
+
+    <div class="layer-stack">
+      <div class="layer l1">
+        <div class="layer-label">Collection Layer</div>
+        <div class="layer-desc">Gather raw data every tick — populations, trait values, energy flows, environmental conditions, events</div>
+      </div>
+      <div class="layer l2">
+        <div class="layer-label">Analysis Layer</div>
+        <div class="layer-desc">Compute derived metrics — selection coefficients, genetic diversity, fitness landscapes, co-evolution signals</div>
+      </div>
+      <div class="layer l3">
+        <div class="layer-label">Visualisation Layer</div>
+        <div class="layer-desc">Display real-time dashboard panels; export to CSV/JSON for offline analysis</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBSERVATION ANGLES -->
+  <section id="angles">
+    <h2>Observation Angles</h2>
+    <p>The same simulation can be read at four different levels simultaneously. Population trends alone hide what is really happening — you need all four lenses to understand cause and effect.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 860 320" width="100%" style="max-width:860px;">
+        <defs>
+          <marker id="da" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#888"/>
+          </marker>
+        </defs>
+
+        <!-- Level 1: Population -->
+        <rect x="10" y="20" width="190" height="70" rx="10" fill="#e94560" opacity="0.85"/>
+        <text x="105" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold" font-family="sans-serif">Population Level</text>
+        <text x="105" y="65" text-anchor="middle" fill="#fdd" font-size="10" font-family="sans-serif">species counts · extinction</text>
+        <text x="105" y="79" text-anchor="middle" fill="#fdd" font-size="10" font-family="sans-serif">biodiversity · boom/bust cycles</text>
+
+        <!-- Level 2: Species -->
+        <rect x="230" y="20" width="190" height="70" rx="10" fill="#e67e22" opacity="0.85"/>
+        <text x="325" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold" font-family="sans-serif">Species Level</text>
+        <text x="325" y="65" text-anchor="middle" fill="#fdd" font-size="10" font-family="sans-serif">age distribution · sex ratio</text>
+        <text x="325" y="79" text-anchor="middle" fill="#fdd" font-size="10" font-family="sans-serif">spatial clusters · territory</text>
+
+        <!-- Level 3: Individual -->
+        <rect x="450" y="20" width="190" height="70" rx="10" fill="#3498db" opacity="0.85"/>
+        <text x="545" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold" font-family="sans-serif">Individual Level</text>
+        <text x="545" y="65" text-anchor="middle" fill="#ddf" font-size="10" font-family="sans-serif">energy · age · decisions</text>
+        <text x="545" y="79" text-anchor="middle" fill="#ddf" font-size="10" font-family="sans-serif">lineage · lifetime fitness</text>
+
+        <!-- Level 4: Genetic -->
+        <rect x="670" y="20" width="190" height="70" rx="10" fill="#8e44ad" opacity="0.85"/>
+        <text x="765" y="48" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold" font-family="sans-serif">Genetic Level</text>
+        <text x="765" y="65" text-anchor="middle" fill="#edf" font-size="10" font-family="sans-serif">trait distributions · variance</text>
+        <text x="765" y="79" text-anchor="middle" fill="#edf" font-size="10" font-family="sans-serif">heritability · selection gradient</text>
+
+        <!-- Down arrows -->
+        <line x1="105" y1="90" x2="105" y2="130" stroke="#888" stroke-width="1.5" marker-end="url(#da)"/>
+        <line x1="325" y1="90" x2="325" y2="130" stroke="#888" stroke-width="1.5" marker-end="url(#da)"/>
+        <line x1="545" y1="90" x2="545" y2="130" stroke="#888" stroke-width="1.5" marker-end="url(#da)"/>
+        <line x1="765" y1="90" x2="765" y2="130" stroke="#888" stroke-width="1.5" marker-end="url(#da)"/>
+
+        <!-- What each level tells you -->
+        <rect x="10"  y="130" width="190" height="80" rx="8" fill="#fff" stroke="#e94560" stroke-width="1.5"/>
+        <text x="105" y="150" text-anchor="middle" fill="#e94560" font-size="10" font-weight="bold" font-family="sans-serif">TELLS YOU</text>
+        <text x="105" y="166" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Is the ecosystem stable?</text>
+        <text x="105" y="180" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Which species are thriving?</text>
+        <text x="105" y="194" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">When did crashes happen?</text>
+
+        <rect x="230" y="130" width="190" height="80" rx="8" fill="#fff" stroke="#e67e22" stroke-width="1.5"/>
+        <text x="325" y="150" text-anchor="middle" fill="#e67e22" font-size="10" font-weight="bold" font-family="sans-serif">TELLS YOU</text>
+        <text x="325" y="166" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Is the age structure healthy?</text>
+        <text x="325" y="180" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Where do species cluster?</text>
+        <text x="325" y="194" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Are territories forming?</text>
+
+        <rect x="450" y="130" width="190" height="80" rx="8" fill="#fff" stroke="#3498db" stroke-width="1.5"/>
+        <text x="545" y="150" text-anchor="middle" fill="#3498db" font-size="10" font-weight="bold" font-family="sans-serif">TELLS YOU</text>
+        <text x="545" y="166" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Who survives longest?</text>
+        <text x="545" y="180" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">What decisions lead to fitness?</text>
+        <text x="545" y="194" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Which lineages persist?</text>
+
+        <rect x="670" y="130" width="190" height="80" rx="8" fill="#fff" stroke="#8e44ad" stroke-width="1.5"/>
+        <text x="765" y="150" text-anchor="middle" fill="#8e44ad" font-size="10" font-weight="bold" font-family="sans-serif">TELLS YOU</text>
+        <text x="765" y="166" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Are traits shifting over time?</text>
+        <text x="765" y="180" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">Is selection or drift driving it?</text>
+        <text x="765" y="194" text-anchor="middle" fill="#555" font-size="9.5" font-family="sans-serif">How fast is adaptation?</text>
+
+        <!-- Bottom note -->
+        <text x="430" y="265" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif" font-style="italic">Population crashes are visible at Level 1 — but the genetic cause is only visible at Level 4</text>
+        <text x="430" y="280" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif" font-style="italic">Individual decisions are visible at Level 3 — but their evolutionary impact only emerges at Level 4 across generations</text>
+      </svg>
+    </div>
+
+    <h3>Why population alone is not enough</h3>
+    <table>
+      <tr><th>What you see at population level</th><th>What is actually happening at genetic level</th></tr>
+      <tr><td>Herbivore population stable for 500 ticks</td><td>Mean speed rising steadily — adapting to increased predation, invisible in counts</td></tr>
+      <tr><td>Sudden population crash after drought</td><td>Genetic diversity collapsed — bottleneck leaves only a few trait variants, future adaptation crippled</td></tr>
+      <tr><td>Two species coexisting stably</td><td>Niche divergence occurring — dietary traits slowly separating to avoid competition</td></tr>
+      <tr><td>Predator population oscillating</td><td>Co-evolution arms race — predator and prey speed both rising each cycle, oscillation getting tighter</td></tr>
+      <tr><td>Species recovering after disease</td><td>Immunity trait rising — not recovery by chance but by selection of resistant individuals</td></tr>
+    </table>
+  </section>
+
+  <!-- VARIABLE SEPARATION -->
+  <section id="variables">
+    <h2>Variable Separation</h2>
+    <p>Every experiment must clearly define which variables belong to which category. Mixing them produces uninterpretable results.</p>
+
+    <div class="card-grid">
+      <div class="card" style="border-color:#e94560;">
+        <h3>Independent Variables</h3>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:10px;">What you deliberately change between runs. Change only one at a time.</p>
+        <ul>
+          <li>Mutation rate (σ)</li>
+          <li>Predator starting count</li>
+          <li>Drought frequency / severity</li>
+          <li>Predator perception range</li>
+          <li>Gestation period length</li>
+          <li>Disease transmission rate</li>
+          <li>Terrain isolation (river placement)</li>
+          <li>Season length</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#27ae60;">
+        <h3>Dependent Variables</h3>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:10px;">What you measure as the outcome. The signal you are looking for.</p>
+        <ul>
+          <li>Mean trait value per species over time</li>
+          <li>Trait variance (genetic diversity)</li>
+          <li>Mean lifetime fitness (offspring count)</li>
+          <li>Selection coefficient per trait</li>
+          <li>Time to extinction / speciation</li>
+          <li>Population stability (coefficient of variation)</li>
+          <li>Co-evolution signal (correlated trait trends)</li>
+          <li>Biodiversity index</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#3498db;">
+        <h3>Controlled Variables</h3>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:10px;">What you hold constant across all runs to ensure fair comparison.</p>
+        <ul>
+          <li>Grid size</li>
+          <li>Starting population counts (except when testing this)</li>
+          <li>Starting trait values and variance</li>
+          <li>Random seed (for control run; varied for replicates)</li>
+          <li>Energy costs (movement, reproduction)</li>
+          <li>Tick count per run</li>
+          <li>Ecosystem type (same biome)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#e67e22;">
+        <h3>Confounding Variables</h3>
+        <p style="font-size:0.85rem;color:#666;margin-bottom:10px;">Hidden factors that can distort results — be aware of them.</p>
+        <ul>
+          <li>Random seed effects — a single run can be dominated by luck</li>
+          <li>Population bottlenecks — small early populations amplify genetic drift</li>
+          <li>Spatial clustering — organisms in corners have fewer neighbours</li>
+          <li>Energy cascade — a plant growth change affects every level above it</li>
+          <li>Tick ordering — which organisms act first within a tick can matter</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Variable interaction map</h3>
+    <p>Some variables interact — changing one affects what another measures. Know these before designing experiments.</p>
+    <table>
+      <tr><th>If you change…</th><th>It also affects…</th><th>Risk</th></tr>
+      <tr><td>Mutation rate (σ)</td><td>Rate of adaptation AND proportion of harmful variants AND genetic diversity</td><td>Cannot isolate adaptation speed from diversity effects</td></tr>
+      <tr><td>Predator count</td><td>Herbivore population → plant population → soil moisture → growth rate</td><td>Environmental cascade makes it hard to isolate predation pressure</td></tr>
+      <tr><td>Season length</td><td>Weather event frequency → resource cycles → energy availability per tick</td><td>Both population size and trait selection are affected simultaneously</td></tr>
+      <tr><td>Gestation period</td><td>Birth rate → population size → resource competition → selection pressure</td><td>Reproduction rate and competitive pressure change together</td></tr>
+      <tr><td>Terrain isolation</td><td>Gene flow stops → drift accelerates → selection diverges → speciation risk</td><td>Multiple genetic mechanisms triggered at once</td></tr>
+    </table>
+  </section>
+
+  <!-- GENETIC VIEW -->
+  <section id="genetic">
+    <h2>Genetic-Level View</h2>
+    <p>This is the most informative angle for studying evolution. While population counts tell you <em>what</em> happened, the genetic view tells you <em>why</em> and <em>how fast</em>.</p>
+
+    <h3>What to track at the genetic level</h3>
+    <table>
+      <tr><th>Metric</th><th>How to compute</th><th>What it reveals</th></tr>
+      <tr>
+        <td><strong>Trait distribution</strong></td>
+        <td>Histogram of each trait value across all living individuals of a species</td>
+        <td>Shape of distribution — normal (stable), skewed (selection pushing one direction), bimodal (two sub-populations diverging)</td>
+      </tr>
+      <tr>
+        <td><strong>Mean trait shift</strong></td>
+        <td>Change in mean trait value per generation</td>
+        <td>Direction and speed of adaptation — positive = trait being selected for, negative = selected against</td>
+      </tr>
+      <tr>
+        <td><strong>Trait variance</strong></td>
+        <td>Standard deviation of trait values across population</td>
+        <td>Genetic diversity — dropping variance = bottleneck or strong selection; rising = mutation diversifying the pool</td>
+      </tr>
+      <tr>
+        <td><strong>Heritability</strong></td>
+        <td>Correlation between parent trait value and offspring trait value</td>
+        <td>How faithfully traits are passed down — high heritability = selection acts efficiently on this trait</td>
+      </tr>
+      <tr>
+        <td><strong>Selection gradient</strong></td>
+        <td>Correlation between individual trait value and lifetime offspring count</td>
+        <td>Which traits actually improve fitness in the current environment — positive = being selected for</td>
+      </tr>
+      <tr>
+        <td><strong>Drift vs selection</strong></td>
+        <td>Compare trait shift rate to expected drift rate (proportional to 1/population size)</td>
+        <td>Is change directional (selection) or random (drift)? Distinguishes adaptation from accident</td>
+      </tr>
+      <tr>
+        <td><strong>Lineage tree</strong></td>
+        <td>Track parent→offspring relationships across generations</td>
+        <td>Which ancestors all surviving individuals descend from — reveals founder effects and successful lineages</td>
+      </tr>
+      <tr>
+        <td><strong>Sub-population divergence</strong></td>
+        <td>Mean trait difference between spatially separated groups of the same species</td>
+        <td>Speciation in progress — diverging means and non-overlapping distributions signal reproductive isolation</td>
+      </tr>
+    </table>
+
+    <h3>Reading the genetic signal</h3>
+    <div class="card-grid">
+      <div class="card" style="border-color:#8e44ad;">
+        <h3>Natural selection signal</h3>
+        <ul>
+          <li>Mean trait shifts consistently in one direction</li>
+          <li>Variance gradually narrows around the favoured value</li>
+          <li>Selection gradient is positive for the shifting trait</li>
+          <li>Rate of change proportional to selection pressure strength</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#e94560;">
+        <h3>Genetic drift signal</h3>
+        <ul>
+          <li>Mean trait shifts erratically with no consistent direction</li>
+          <li>Variance collapses suddenly (bottleneck) or drifts randomly</li>
+          <li>Selection gradient near zero — trait shift not correlated with fitness</li>
+          <li>Effect strongest when population is small</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#e67e22;">
+        <h3>Co-evolution signal</h3>
+        <ul>
+          <li>Predator speed mean and prey speed mean both rise over time</li>
+          <li>The two trends are correlated — prey rises when predator rises</li>
+          <li>Neither converges — the arms race continues indefinitely</li>
+          <li>Stalls only if one species goes extinct or reaches a biological limit</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#3498db;">
+        <h3>Speciation signal</h3>
+        <ul>
+          <li>Trait distribution of one species becomes bimodal (two humps)</li>
+          <li>Sub-population means diverge over time</li>
+          <li>Gene flow between sub-populations drops to near zero</li>
+          <li>Mating between sub-populations becomes rare then stops</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Genetic view dashboard panels</h3>
+    <table>
+      <tr><th>Panel</th><th>X axis</th><th>Y axis</th><th>One line per</th></tr>
+      <tr><td><strong>Trait mean over time</strong></td><td>Tick</td><td>Mean trait value</td><td>Species × trait combination</td></tr>
+      <tr><td><strong>Trait variance over time</strong></td><td>Tick</td><td>Std deviation of trait</td><td>Species × trait combination</td></tr>
+      <tr><td><strong>Trait distribution snapshot</strong></td><td>Trait value (bins)</td><td>Count of individuals</td><td>Snapshot at tick T (overlaid for before/after)</td></tr>
+      <tr><td><strong>Selection gradient</strong></td><td>Trait value</td><td>Lifetime offspring count</td><td>Scatter — one dot per individual at death</td></tr>
+      <tr><td><strong>Fitness landscape</strong></td><td>Trait A (e.g. speed)</td><td>Trait B (e.g. size)</td><td>Colour = lifetime fitness; shows optimal trait combinations</td></tr>
+      <tr><td><strong>Sub-population divergence</strong></td><td>Tick</td><td>Mean trait difference between regions</td><td>Each trait being tracked</td></tr>
+      <tr><td><strong>Lineage tree</strong></td><td>Time (generation)</td><td>Lineage branches</td><td>Surviving vs extinct lineages</td></tr>
+    </table>
+  </section>
+
+  <!-- MONITOR SYSTEM -->
+  <section id="monitor">
+    <h2>Monitor System</h2>
+    <p>The monitor runs alongside the simulation, collecting data at each tick without affecting simulation logic. It is a separate module — <code>src/monitor.py</code> — that the simulation calls at the end of each step.</p>
+
+    <h3>What to collect</h3>
+    <table>
+      <tr><th>Category</th><th>Data collected</th><th>Frequency</th></tr>
+      <tr><td><strong>Population</strong></td><td>Count per species, births this tick, deaths this tick, cause of death</td><td>Every tick</td></tr>
+      <tr><td><strong>Traits</strong></td><td>Mean and variance of each trait per species</td><td>Every tick</td></tr>
+      <tr><td><strong>Fitness</strong></td><td>Lifetime reproductive success per individual at time of death</td><td>On death</td></tr>
+      <tr><td><strong>Energy</strong></td><td>Mean energy per species, total energy in system</td><td>Every tick</td></tr>
+      <tr><td><strong>Environment</strong></td><td>Mean temperature, humidity, soil moisture, resource levels per region</td><td>Every tick</td></tr>
+      <tr><td><strong>Events</strong></td><td>Extinction, speciation, weather event, population crash/recovery</td><td>On occurrence</td></tr>
+      <tr><td><strong>Genetics</strong></td><td>Trait distribution histogram per species (snapshot)</td><td>Every N ticks</td></tr>
+      <tr><td><strong>Interactions</strong></td><td>Predation count, failed hunts, successful matings, failed matings</td><td>Every tick</td></tr>
+    </table>
+
+    <h3>Monitor module structure</h3>
+    <pre><code><span class="kw">class</span> <span class="cl">Monitor</span>:
+    <span class="kw">def</span> __init__(self):
+        self.tick_log: list[dict]   = []   <span class="cm"># one entry per tick</span>
+        self.event_log: list[dict]  = []   <span class="cm"># extinctions, crashes, weather</span>
+        self.fitness_log: list[dict]= []   <span class="cm"># recorded at individual death</span>
+        self.trait_snapshots: list  = []   <span class="cm"># full distributions every N ticks</span>
+
+    <span class="kw">def</span> record_tick(self, sim, tick: int) -> None:
+        <span class="cm"># called at end of each sim.step()</span>
+        self.tick_log.append({
+            <span class="st">"tick"</span>:        tick,
+            <span class="st">"populations"</span>: sim.population_counts(),
+            <span class="st">"mean_traits"</span>: self._mean_traits(sim),
+            <span class="st">"environment"</span>: self._env_snapshot(sim),
+            <span class="st">"energy"</span>:      self._energy_snapshot(sim),
+        })
+
+    <span class="kw">def</span> record_death(self, organism, cause: str, tick: int) -> None:
+        self.fitness_log.append({
+            <span class="st">"species"</span>:  organism.species,
+            <span class="st">"age"</span>:      organism.age,
+            <span class="st">"offspring"</span>: organism.lifetime_offspring,
+            <span class="st">"traits"</span>:   organism.traits,
+            <span class="st">"cause"</span>:    cause,
+            <span class="st">"tick"</span>:     tick,
+        })
+
+    <span class="kw">def</span> record_event(self, kind: str, detail: dict, tick: int) -> None:
+        self.event_log.append({<span class="st">"tick"</span>: tick, <span class="st">"kind"</span>: kind, **detail})</code></pre>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard">
+    <h2>Dashboard Panels</h2>
+    <p>The dashboard is a matplotlib figure with multiple subplots, updated each tick alongside the simulation animation.</p>
+
+    <div class="panel-grid">
+      <div class="panel">
+        <span class="panel-tag existing">Existing</span>
+        <h4>Live Grid</h4>
+        <p>Grid cells coloured by species. Black = empty, green = plant, yellow = herbivore, red = predator.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag existing">Existing</span>
+        <h4>Population Chart</h4>
+        <p>Line chart of species counts over time. Shows population cycles and crashes.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Trait Evolution</h4>
+        <p>Mean value of each trait (speed, perception, size, aggression) per species over time. Shows adaptation in action.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Genetic Diversity</h4>
+        <p>Variance of traits per species over time. Low variance = bottleneck or strong selection. High variance = diverse gene pool.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Environmental Conditions</h4>
+        <p>Temperature, humidity, and soil moisture over time. Overlaid with population chart to reveal cause-and-effect links.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Fitness Landscape</h4>
+        <p>2D scatter: two traits on axes (e.g. speed vs size), colour = reproductive success. Shows which trait combinations survive best.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Event Timeline</h4>
+        <p>Vertical markers on time axis: extinctions (red), speciation (green), weather events (blue), population crashes (orange).</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Cause of Death</h4>
+        <p>Stacked bar chart: proportion of deaths each tick by cause (starvation, predation, old age, labour, weather). Shows dominant mortality pressure.</p>
+      </div>
+      <div class="panel">
+        <span class="panel-tag new">New</span>
+        <h4>Energy Flow</h4>
+        <p>Sankey-style: energy entering (plant photosynthesis) → herbivores → predators → lost (death, movement). Reveals system efficiency.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- METRICS -->
+  <section id="metrics">
+    <h2>Key Metrics</h2>
+
+    <h3>Evolutionary metrics</h3>
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-name">Selection Coefficient</div>
+        <div class="metric-desc">How strongly a trait correlates with reproductive success. High = strong selection pressure on that trait.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Genetic Diversity Index</div>
+        <div class="metric-desc">Mean variance of traits across the population. Drops during bottlenecks, rises after diversity-increasing events.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Mean Fitness</div>
+        <div class="metric-desc">Average lifetime offspring count per individual per species. Rising = population adapting; falling = extinction risk.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Co-evolution Signal</div>
+        <div class="metric-desc">Correlation between predator speed trend and prey speed trend over time. Positive correlation = arms race active.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Trait Drift Rate</div>
+        <div class="metric-desc">Change in mean trait value per generation. Separates directional selection from random drift.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Speciation Index</div>
+        <div class="metric-desc">Divergence between sub-populations of the same species. Threshold crossing = potential speciation event.</div>
+      </div>
+    </div>
+
+    <h3>Ecological metrics</h3>
+    <div class="metric-grid">
+      <div class="metric">
+        <div class="metric-name">Biodiversity Index</div>
+        <div class="metric-desc">Shannon entropy of species counts. Higher = more balanced ecosystem; lower = one species dominating.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Trophic Efficiency</div>
+        <div class="metric-desc">Energy transferred from one trophic level to the next as a percentage. Reveals food web efficiency.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Population Stability</div>
+        <div class="metric-desc">Coefficient of variation in population count over time. Low = stable cycle; high = boom/bust dynamics.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Carrying Capacity</div>
+        <div class="metric-desc">Equilibrium population size given current resource levels. Compare actual vs theoretical to detect over/undershoot.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Predator/Prey Ratio</div>
+        <div class="metric-desc">Tracks classic Lotka-Volterra cycles. Out-of-phase oscillations confirm healthy predator-prey dynamics.</div>
+      </div>
+      <div class="metric">
+        <div class="metric-name">Extinction Risk Score</div>
+        <div class="metric-desc">Population below threshold + low genetic diversity + falling fitness = high risk. Triggers a warning event.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIMENT DESIGN -->
+  <section id="design">
+    <h2>Experiment Design</h2>
+    <p>A valid experiment changes one variable while holding all others constant, runs multiple replicates to account for randomness, and compares outcomes against a control run.</p>
+
+    <h3>Structure of an experiment</h3>
+    <div class="exp-steps">
+      <div class="exp-step">
+        <div class="step-icon">1</div>
+        <div>
+          <b>Define the hypothesis</b>
+          <p>State what you expect to happen. Example: "Increasing predator perception range will accelerate the rise of herbivore speed through co-evolution."</p>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="step-icon">2</div>
+        <div>
+          <b>Set the control run</b>
+          <p>Run the simulation with default parameters and a fixed random seed. This is your baseline — all results are compared against it.</p>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="step-icon">3</div>
+        <div>
+          <b>Define the variable</b>
+          <p>Change exactly one parameter: predator perception, drought frequency, mutation rate, starting population size, etc.</p>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="step-icon">4</div>
+        <div>
+          <b>Run replicates</b>
+          <p>Run the same experiment with N different random seeds (e.g. N=10). Single runs are dominated by chance — replicates reveal the real pattern.</p>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="step-icon">5</div>
+        <div>
+          <b>Measure and compare</b>
+          <p>Compare your key metric (e.g. mean herbivore speed at tick 1000) between control and experimental runs. Check if the difference is consistent across replicates.</p>
+        </div>
+      </div>
+      <div class="exp-step">
+        <div class="step-icon">6</div>
+        <div>
+          <b>Export and analyse</b>
+          <p>Export monitor data to CSV. Plot distributions, compute means and variances, check for statistical significance if needed.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Controllable parameters</h3>
+    <table>
+      <tr><th>Category</th><th>Parameter</th><th>What it tests</th></tr>
+      <tr><td>Genetics</td><td>Mutation rate (σ)</td><td>Speed of adaptation vs proportion of harmful variants</td></tr>
+      <tr><td>Genetics</td><td>Starting trait variance</td><td>Effect of initial genetic diversity on long-term fitness</td></tr>
+      <tr><td>Population</td><td>Starting counts per species</td><td>Effect of founder population size on genetic drift</td></tr>
+      <tr><td>Population</td><td>Predator/prey ratio</td><td>Stability of Lotka-Volterra dynamics</td></tr>
+      <tr><td>Environment</td><td>Drought frequency and severity</td><td>Selection for energy efficiency</td></tr>
+      <tr><td>Environment</td><td>Season length</td><td>Effect of resource cycle speed on population stability</td></tr>
+      <tr><td>Environment</td><td>Terrain isolation (rivers, mountains)</td><td>Rate of speciation in geographically divided populations</td></tr>
+      <tr><td>Species</td><td>Predator perception range</td><td>Co-evolution rate between predator and prey speed</td></tr>
+      <tr><td>Species</td><td>Gestation period length</td><td>Trade-off between reproductive rate and offspring quality</td></tr>
+      <tr><td>Disease</td><td>Pathogen transmission rate</td><td>Bottleneck effect and subsequent genetic drift</td></tr>
+    </table>
+  </section>
+
+  <!-- SCENARIOS -->
+  <section id="scenarios">
+    <h2>Experiment Scenarios</h2>
+    <p>Pre-built scenarios apply a specific event at a specific tick, allowing repeatable experiments on ecological and evolutionary responses.</p>
+
+    <table>
+      <tr><th>Scenario</th><th>Event</th><th>At tick</th><th>Hypothesis to test</th></tr>
+      <tr>
+        <td><strong>The Great Drought</strong></td>
+        <td>Soil moisture drops to 10% for 200 ticks</td>
+        <td>500</td>
+        <td>Does energy efficiency rise in surviving herbivores?</td>
+      </tr>
+      <tr>
+        <td><strong>Apex Arrival</strong></td>
+        <td>Introduce 2 high-perception predators</td>
+        <td>300</td>
+        <td>Does herbivore speed and perception increase (co-evolution)?</td>
+      </tr>
+      <tr>
+        <td><strong>Population Bottleneck</strong></td>
+        <td>Random flood kills 80% of all organisms</td>
+        <td>400</td>
+        <td>Does genetic diversity collapse? Does it recover?</td>
+      </tr>
+      <tr>
+        <td><strong>Island Isolation</strong></td>
+        <td>Draw a river splitting the grid in two</td>
+        <td>200</td>
+        <td>Do the two populations diverge in traits over time (speciation)?</td>
+      </tr>
+      <tr>
+        <td><strong>Invasive Species</strong></td>
+        <td>Introduce an omnivore with high aggression</td>
+        <td>600</td>
+        <td>Does it collapse the food web or find a stable niche?</td>
+      </tr>
+      <tr>
+        <td><strong>Climate Shift</strong></td>
+        <td>Gradually raise temperature by 2 units over 500 ticks</td>
+        <td>100→600</td>
+        <td>Do species adapt traits, migrate, or go extinct?</td>
+      </tr>
+      <tr>
+        <td><strong>Disease Outbreak</strong></td>
+        <td>Pathogen targets herbivores, 30% transmission per contact</td>
+        <td>400</td>
+        <td>Does immunity evolve? Does predator population crash from prey loss?</td>
+      </tr>
+      <tr>
+        <td><strong>Resource Boom</strong></td>
+        <td>Soil richness doubles for 100 ticks then returns to baseline</td>
+        <td>300</td>
+        <td>Does population overshoot carrying capacity and crash after boom ends?</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- DATA EXPORT -->
+  <section id="export">
+    <h2>Data Export</h2>
+    <p>All monitor data is exportable for offline analysis in Python (pandas, matplotlib), spreadsheets, or statistical tools.</p>
+
+    <div class="card-grid">
+      <div class="card" style="border-color:#64d8cb;">
+        <h3>tick_log.csv</h3>
+        <ul>
+          <li>One row per tick</li>
+          <li>Columns: tick, species counts, mean traits per species, env conditions</li>
+          <li>Use for: population charts, trait evolution graphs, env correlation</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#3498db;">
+        <h3>fitness_log.csv</h3>
+        <ul>
+          <li>One row per organism death</li>
+          <li>Columns: species, age, lifetime offspring, traits at death, cause</li>
+          <li>Use for: fitness landscape, selection coefficient, cause-of-death analysis</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#9b59b6;">
+        <h3>event_log.csv</h3>
+        <ul>
+          <li>One row per event</li>
+          <li>Columns: tick, kind, detail (species, region, severity)</li>
+          <li>Use for: event timeline overlay, correlating events with population shifts</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#e67e22;">
+        <h3>trait_snapshots.json</h3>
+        <ul>
+          <li>Full trait distribution per species every N ticks</li>
+          <li>Enables histogram comparison between early and late simulation</li>
+          <li>Use for: genetic diversity index, speciation detection, adaptation rate</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Example: comparing trait evolution across runs</h3>
+    <pre><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+control = pd.read_csv(<span class="st">"runs/control/tick_log.csv"</span>)
+drought  = pd.read_csv(<span class="st">"runs/drought/tick_log.csv"</span>)
+
+<span class="cm"># Compare herbivore energy_efficiency over time</span>
+plt.plot(control[<span class="st">"tick"</span>], control[<span class="st">"herb_mean_energy_efficiency"</span>],
+         label=<span class="st">"control"</span>, color=<span class="st">"steelblue"</span>)
+plt.plot(drought[<span class="st">"tick"</span>], drought[<span class="st">"herb_mean_energy_efficiency"</span>],
+         label=<span class="st">"drought"</span>, color=<span class="st">"darkorange"</span>)
+
+plt.xlabel(<span class="st">"Tick"</span>)
+plt.ylabel(<span class="st">"Mean energy efficiency (herbivore)"</span>)
+plt.title(<span class="st">"Effect of drought on herbivore energy efficiency"</span>)
+plt.legend()
+plt.tight_layout()
+plt.savefig(<span class="st">"drought_adaptation.png"</span>, dpi=<span class="nm">150</span>)
+plt.show()</code></pre>
+  </section>
+
+</main>
+
+<footer>
+  Pixel Ecosystem — Experiment & Monitor &nbsp;·&nbsp; <a href="SPEC.html" style="color:#64d8cb;">← Back to Spec</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Ecosystem — Timeline & Development Method</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8f9fa;
+    color: #1a1a2e;
+    line-height: 1.7;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0a2342 0%, #1a3a5c 60%, #0f4c75 100%);
+    color: #fff;
+    padding: 60px 40px;
+    text-align: center;
+  }
+  header h1 { font-size: 2.6rem; letter-spacing: 2px; margin-bottom: 10px; }
+  header p  { font-size: 1.05rem; color: #a8d0e6; max-width: 700px; margin: 0 auto; }
+
+  nav {
+    background: #0a2342;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  nav a {
+    color: #a8d0e6;
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    transition: background 0.2s;
+  }
+  nav a:hover { background: #0f4c75; color: #fff; }
+  nav a.back  { color: #f6d860; font-weight: 600; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+  section { margin-bottom: 60px; }
+
+  h2 {
+    font-size: 1.6rem;
+    color: #0a2342;
+    border-left: 5px solid #f6d860;
+    padding-left: 14px;
+    margin-bottom: 24px;
+  }
+  h3 { font-size: 1.1rem; color: #1a3a5c; margin: 28px 0 12px; }
+  p  { margin-bottom: 12px; color: #333; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-top: 16px;
+    font-size: 0.88rem;
+  }
+  th { background: #0a2342; color: #fff; padding: 12px 16px; text-align: left; }
+  td { padding: 10px 16px; border-bottom: 1px solid #f0f0f0; color: #444; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9fa; }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-top: 4px solid #f6d860;
+  }
+  .card h3 { margin-top: 0; font-size: 1rem; }
+  .card ul  { padding-left: 18px; color: #555; font-size: 0.88rem; }
+  .card ul li { margin-bottom: 6px; }
+
+  /* Phase timeline */
+  .timeline { display: flex; flex-direction: column; gap: 0; margin-top: 20px; }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 140px 40px 1fr;
+    gap: 0 16px;
+    align-items: stretch;
+    margin-bottom: 0;
+  }
+
+  .phase-meta {
+    text-align: right;
+    padding: 20px 0;
+  }
+  .phase-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #888;
+  }
+  .phase-duration {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #0a2342;
+    margin-top: 4px;
+  }
+
+  .phase-spine {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .phase-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 22px;
+    z-index: 1;
+  }
+  .phase-line {
+    width: 2px;
+    flex: 1;
+    background: #ddd;
+  }
+  .phase:last-child .phase-line { display: none; }
+
+  .phase-body {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 10px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-left: 4px solid #ddd;
+  }
+  .phase-body h3 { margin-top: 0; font-size: 1rem; }
+  .phase-body ul { padding-left: 18px; font-size: 0.87rem; color: #555; }
+  .phase-body ul li { margin-bottom: 5px; }
+  .milestone {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #f0f0f0;
+    color: #555;
+  }
+
+  /* Status tags */
+  .done    { background: #d5f5e3; color: #1e8449; }
+  .active  { background: #fef9e7; color: #b7950b; }
+  .pending { background: #f0f0f0; color: #777; }
+
+  /* Dev method steps */
+  .method-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 4px;
+    margin-top: 16px;
+  }
+  .method-step {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .method-num {
+    background: #0a2342;
+    color: #f6d860;
+    font-size: 0.85rem;
+    font-weight: 700;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .method-step b { font-size: 0.9rem; color: #0a2342; }
+  .method-step p { font-size: 0.83rem; color: #666; margin: 0; }
+
+  /* Code */
+  pre {
+    background: #0a2342;
+    color: #a8d0e6;
+    border-radius: 8px;
+    padding: 18px;
+    overflow-x: auto;
+    font-size: 0.83rem;
+    line-height: 1.6;
+    margin: 12px 0;
+  }
+  .kw { color: #f6d860; }
+  .cm { color: #3a6a8a; font-style: italic; }
+  .st { color: #a8e6cf; }
+
+  /* Diagram */
+  .diagram {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    margin-top: 16px;
+    text-align: center;
+    overflow-x: auto;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px;
+    color: #999;
+    font-size: 0.85rem;
+    border-top: 1px solid #e0e0e0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📅 Timeline & Development Method</h1>
+  <p>How the Pixel Ecosystem is built — phase by phase — and the engineering practices that keep it sustainable as it grows.</p>
+</header>
+
+<nav>
+  <a href="SPEC.html" class="back">← Spec</a>
+  <a href="EXPERIMENT.html" class="back">→ Experiment</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#method">Dev Method</a>
+  <a href="#workflow">Workflow</a>
+  <a href="#testing">Testing</a>
+  <a href="#branching">Branching</a>
+  <a href="#refactor">Refactor Rules</a>
+  <a href="#risks">Risks</a>
+</nav>
+
+<main>
+
+  <!-- TIMELINE -->
+  <section id="timeline">
+    <h2>Project Timeline</h2>
+    <p>Each phase builds on the last. A phase is not complete until its tests pass and its milestone is demonstrable — not just when the code is written.</p>
+
+    <div class="timeline">
+
+      <!-- Phase 0 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 0</div>
+          <div class="phase-duration">Complete</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#27ae60;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#27ae60;">
+          <h3>Foundation <span class="milestone done">✓ Done</span></h3>
+          <ul>
+            <li>Species Enum, Organism dataclass, Position NamedTuple, Grid</li>
+            <li>Simulation — movement, eating, energy, solo reproduction</li>
+            <li>Population history, matplotlib animation, population chart</li>
+            <li>18 passing unit tests across grid and simulation</li>
+            <li>GitHub repository set up and synced</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Phase 1 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 1</div>
+          <div class="phase-duration">4 – 6 weeks</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#f6d860;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#f6d860;">
+          <h3>Realism — Organism Behaviour <span class="milestone active">▶ Next</span></h3>
+          <ul>
+            <li>Agent-based refactor — Plant, Herbivore, Predator subclasses with <code>act(sim)</code></li>
+            <li>Per-individual Traits dataclass — speed, perception, size, aggression, max_age</li>
+            <li>Sensory system — organisms perceive only within perception range</li>
+            <li>Decision-making movement — flee, chase, graze, wander based on what is visible</li>
+            <li>Sexual reproduction — mate required, variable litter, labour risk</li>
+            <li>Aging — organisms die at max_age regardless of energy</li>
+            <li>Energy decay — metabolic cost each tick</li>
+          </ul>
+          <span class="milestone">Milestone: watch a herbivore flee a visible predator and die of old age</span>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 2</div>
+          <div class="phase-duration">4 – 6 weeks</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#aaa;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#aaa;">
+          <h3>Realism — Environment <span class="milestone pending">Pending</span></h3>
+          <ul>
+            <li>Environmental tiles — water level, soil richness, elevation per cell</li>
+            <li>Seasons — temperature and light cycle driving plant growth rate</li>
+            <li>Weather basics — rain and drought from humidity and temperature</li>
+            <li>Water flow — water spreads downhill, forms rivers and lakes</li>
+            <li>Wind/animal pollination — plants spread seeds beyond adjacent cells</li>
+            <li>Grid visualisation extended — show terrain and water level overlay</li>
+          </ul>
+          <span class="milestone">Milestone: drought kills plants → herbivores starve → predators collapse in sequence</span>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 3</div>
+          <div class="phase-duration">6 – 8 weeks</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#aaa;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#aaa;">
+          <h3>Genetics & Evolution <span class="milestone pending">Pending</span></h3>
+          <ul>
+            <li>Traits inherited with Gaussian mutation on reproduction</li>
+            <li>Lineage tracking — parent_id per organism, stored in monitor</li>
+            <li>Genetic-level dashboard — trait distribution histograms, variance over time</li>
+            <li>Selection gradient — correlation between trait and lifetime offspring</li>
+            <li>Drift vs selection detection — directional shift vs random fluctuation</li>
+            <li>Sub-population divergence tracking — speciation signal</li>
+            <li>Sexual selection — mate preference based on trait quality</li>
+          </ul>
+          <span class="milestone">Milestone: observe herbivore speed rising over 500 ticks under increased predation</span>
+        </div>
+      </div>
+
+      <!-- Phase 4 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 4</div>
+          <div class="phase-duration">6 – 8 weeks</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#aaa;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#aaa;">
+          <h3>Ecology — Food Web & Social Behaviour <span class="milestone pending">Pending</span></h3>
+          <ul>
+            <li>Expand species — omnivores, scavengers, decomposers</li>
+            <li>Data-driven species — load from YAML config, no new Python classes</li>
+            <li>Social behaviour — herding, pack hunting, territorial marking</li>
+            <li>Disease and immunity — pathogen spread, immune trait evolves</li>
+            <li>Co-evolution signal detection in monitor</li>
+            <li>Niche divergence — competing species drift apart in dietary traits</li>
+          </ul>
+          <span class="milestone">Milestone: load Amazon ecosystem from YAML, observe niche divergence between two herbivore species</span>
+        </div>
+      </div>
+
+      <!-- Phase 5 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 5</div>
+          <div class="phase-duration">8 – 12 weeks</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#aaa;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#aaa;">
+          <h3>World — Weather, Biomes & Climate <span class="milestone pending">Pending</span></h3>
+          <ul>
+            <li>Full weather cause-and-effect chain — season → temperature → humidity → precipitation</li>
+            <li>Pressure systems — weather has momentum, transitions gradually</li>
+            <li>Climate zones — grid regions experience different baseline weather</li>
+            <li>Biomes — combine terrain + climate to generate distinct ecosystems</li>
+            <li>Procedural map generation — terrain, water, elevation auto-generated</li>
+            <li>Climate drift — slow long-term temperature shift forces adaptation</li>
+          </ul>
+          <span class="milestone">Milestone: procedurally generate a map with rainforest and savanna coexisting, each with matching species</span>
+        </div>
+      </div>
+
+      <!-- Phase 6 -->
+      <div class="phase">
+        <div class="phase-meta">
+          <div class="phase-label">Phase 6</div>
+          <div class="phase-duration">4 – 6 weeks</div>
+        </div>
+        <div class="phase-spine">
+          <div class="phase-dot" style="background:#aaa;"></div>
+          <div class="phase-line"></div>
+        </div>
+        <div class="phase-body" style="border-left-color:#aaa;">
+          <h3>Infrastructure — Experiment Platform <span class="milestone pending">Pending</span></h3>
+          <ul>
+            <li>SQLite monitor database — multi-run storage and cross-run queries</li>
+            <li>Config system — YAML parameters, biome presets, scenario definitions</li>
+            <li>Save/load — serialise simulation state, resume or compare snapshots</li>
+            <li>Headless mode — run without visualisation for batch experiments</li>
+            <li>Stats dashboard — biodiversity index, extinction risk, fitness landscape</li>
+            <li>Performance audit — profile, NumPy vectorise, Rust if needed</li>
+          </ul>
+          <span class="milestone">Milestone: run 20 drought replicates headless, export CSV, compare trait evolution across runs in pandas</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DEVELOPMENT METHOD -->
+  <section id="method">
+    <h2>Development Method</h2>
+    <p>Each feature follows the same cycle — no exceptions. Skipping steps creates debt that compounds as the project grows.</p>
+
+    <div class="method-steps">
+      <div class="method-step">
+        <div class="method-num">1</div>
+        <b>Design</b>
+        <p>Define the behaviour in plain language before writing any code. What inputs, what outputs, what edge cases. Update SPEC.html if the design adds something new.</p>
+      </div>
+      <div class="method-step">
+        <div class="method-num">2</div>
+        <b>Write the test first</b>
+        <p>Write a failing test that proves the feature works. If you cannot write the test, the design is not clear enough. Go back to step 1.</p>
+      </div>
+      <div class="method-step">
+        <div class="method-num">3</div>
+        <b>Implement</b>
+        <p>Write the minimum code to make the test pass. Do not add anything the test does not require. No speculative features.</p>
+      </div>
+      <div class="method-step">
+        <div class="method-num">4</div>
+        <b>Run all tests</b>
+        <p>Every existing test must still pass. If something broke, fix it before moving on. Never leave a broken test and "come back to it".</p>
+      </div>
+      <div class="method-step">
+        <div class="method-num">5</div>
+        <b>Run the simulation</b>
+        <p>Open <code>main.py</code>, watch the animation, check the population chart. Confirm the feature behaves visually as designed — tests verify correctness, not realism.</p>
+      </div>
+      <div class="method-step">
+        <div class="method-num">6</div>
+        <b>Commit</b>
+        <p>One commit per feature. Follow the commit message format from CLAUDE.md. Never bundle unrelated changes in one commit.</p>
+      </div>
+    </div>
+
+    <h3>The rule: one thing at a time</h3>
+    <p>Never implement two features simultaneously. If implementing feature A reveals that feature B is needed, note it and finish A first. This keeps commits clean, tests meaningful, and bugs traceable.</p>
+
+    <div class="diagram">
+      <svg viewBox="0 0 760 120" width="100%" style="max-width:760px;">
+        <defs>
+          <marker id="marr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L7,3 z" fill="#0a2342"/>
+          </marker>
+        </defs>
+        <!-- Loop -->
+        <rect x="10"  y="30" width="100" height="50" rx="8" fill="#0a2342"/>
+        <text x="60"  y="59" text-anchor="middle" fill="#f6d860" font-size="11" font-family="sans-serif" font-weight="bold">Design</text>
+
+        <rect x="140" y="30" width="100" height="50" rx="8" fill="#1a3a5c"/>
+        <text x="190" y="52" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="bold">Write</text>
+        <text x="190" y="67" text-anchor="middle" fill="#a8d0e6" font-size="10" font-family="sans-serif">failing test</text>
+
+        <rect x="270" y="30" width="100" height="50" rx="8" fill="#1a3a5c"/>
+        <text x="320" y="52" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="bold">Implement</text>
+        <text x="320" y="67" text-anchor="middle" fill="#a8d0e6" font-size="10" font-family="sans-serif">min code</text>
+
+        <rect x="400" y="30" width="100" height="50" rx="8" fill="#1a3a5c"/>
+        <text x="450" y="52" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="bold">All tests</text>
+        <text x="450" y="67" text-anchor="middle" fill="#a8d0e6" font-size="10" font-family="sans-serif">must pass</text>
+
+        <rect x="530" y="30" width="100" height="50" rx="8" fill="#1a3a5c"/>
+        <text x="580" y="52" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="bold">Run sim</text>
+        <text x="580" y="67" text-anchor="middle" fill="#a8d0e6" font-size="10" font-family="sans-serif">verify visually</text>
+
+        <rect x="660" y="30" width="90" height="50" rx="8" fill="#27ae60"/>
+        <text x="705" y="59" text-anchor="middle" fill="#fff" font-size="11" font-family="sans-serif" font-weight="bold">Commit</text>
+
+        <!-- Arrows -->
+        <line x1="110" y1="55" x2="138" y2="55" stroke="#0a2342" stroke-width="1.5" marker-end="url(#marr)"/>
+        <line x1="240" y1="55" x2="268" y2="55" stroke="#0a2342" stroke-width="1.5" marker-end="url(#marr)"/>
+        <line x1="370" y1="55" x2="398" y2="55" stroke="#0a2342" stroke-width="1.5" marker-end="url(#marr)"/>
+        <line x1="500" y1="55" x2="528" y2="55" stroke="#0a2342" stroke-width="1.5" marker-end="url(#marr)"/>
+        <line x1="630" y1="55" x2="658" y2="55" stroke="#0a2342" stroke-width="1.5" marker-end="url(#marr)"/>
+
+        <!-- Fail loop back -->
+        <path d="M 450 80 Q 450 105 320 105 Q 190 105 190 80" stroke="#e94560" stroke-width="1.5" fill="none" marker-end="url(#marr)"/>
+        <text x="320" y="118" text-anchor="middle" fill="#e94560" font-size="9" font-family="sans-serif">test fails → fix implementation</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- WORKFLOW -->
+  <section id="workflow">
+    <h2>Daily Workflow</h2>
+    <table>
+      <tr><th>When</th><th>What to do</th></tr>
+      <tr>
+        <td><strong>Starting a session</strong></td>
+        <td>
+          Run <code>pytest</code> — confirm all tests still pass before touching anything.<br>
+          Check PLAN.html — remind yourself which phase and feature you are on.<br>
+          Pull latest from GitHub if working across machines.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>During implementation</strong></td>
+        <td>
+          One feature, one branch. Never work on two features on the same branch.<br>
+          Run <code>pytest</code> frequently — catch breakage early, not at the end.<br>
+          Run <code>python main.py</code> after each meaningful change to sanity-check visually.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Before committing</strong></td>
+        <td>
+          Run <code>git clang-format HEAD</code> for C/C++ code (not applicable yet, but required when Rust arrives).<br>
+          Run <code>pytest</code> one final time — all tests must be green.<br>
+          Write commit message following the format in CLAUDE.md.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Ending a session</strong></td>
+        <td>
+          Push to GitHub — never leave uncommitted work overnight.<br>
+          If mid-feature, commit a WIP on a feature branch rather than leaving dirty state.<br>
+          Note what you were doing — one sentence in a comment or issue.
+        </td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- TESTING -->
+  <section id="testing">
+    <h2>Testing Strategy</h2>
+    <p>Tests are the contract between what the code promises and what it delivers. As the project grows, the test suite is what makes large refactors possible without fear.</p>
+
+    <div class="card-grid">
+      <div class="card" style="border-color:#27ae60;">
+        <h3>Unit tests — behaviour</h3>
+        <ul>
+          <li>Test one method in isolation</li>
+          <li>No randomness — set <code>random.seed()</code> or mock the outcome</li>
+          <li>Cover edge cases: zero energy, grid boundary, empty neighbour list</li>
+          <li>File: <code>tests/test_grid.py</code>, <code>tests/test_simulation.py</code></li>
+          <li>Run time: under 1 second total</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#3498db;">
+        <h3>Integration tests — emergent behaviour</h3>
+        <ul>
+          <li>Run a short simulation (50–100 ticks) and assert population-level outcomes</li>
+          <li>Example: after drought, plant count drops; after that, herbivore count drops</li>
+          <li>Use a fixed seed — results must be deterministic</li>
+          <li>File: <code>tests/test_integration.py</code> (add when Phase 2 begins)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#9b59b6;">
+        <h3>Evolution tests — genetic signal</h3>
+        <ul>
+          <li>Run a long simulation (500+ ticks) under strong selection pressure</li>
+          <li>Assert that mean trait shifts in the expected direction</li>
+          <li>Example: high predation → herbivore mean speed rises by at least X over 500 ticks</li>
+          <li>File: <code>tests/test_evolution.py</code> (add in Phase 3)</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#e67e22;">
+        <h3>What NOT to test</h3>
+        <ul>
+          <li>Randomness — don't assert exact values from stochastic processes</li>
+          <li>Visual output — test data, not what matplotlib draws</li>
+          <li>Performance — use profiling tools, not assertions</li>
+          <li>Implementation details — test behaviour, not internal state</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Test naming convention</h3>
+    <pre><code><span class="kw">def</span> test_herbivore_flees_when_predator_in_perception_range(): ...
+<span class="kw">def</span> test_mean_speed_rises_under_high_predation_pressure(): ...
+<span class="kw">def</span> test_population_crashes_after_drought(): ...
+<span class="kw">def</span> test_dead_organism_not_processed_in_same_tick(): ...
+
+<span class="cm"># Pattern: test_[subject]_[behaviour]_[condition]
+# Read the name alone and know exactly what it verifies</span></code></pre>
+  </section>
+
+  <!-- BRANCHING -->
+  <section id="branching">
+    <h2>Branching & Commit Strategy</h2>
+
+    <h3>Branch naming</h3>
+    <table>
+      <tr><th>Type</th><th>Pattern</th><th>Example</th></tr>
+      <tr><td>New feature</td><td><code>feature/description</code></td><td><code>feature/agent-based-refactor</code></td></tr>
+      <tr><td>Bug fix</td><td><code>bugfix/description</code></td><td><code>bugfix/zombie-organism-guard</code></td></tr>
+      <tr><td>Hotfix</td><td><code>hotfix/description</code></td><td><code>hotfix/predator-wipes-own-cell</code></td></tr>
+      <tr><td>Release</td><td><code>release/version</code></td><td><code>release/phase-1</code></td></tr>
+    </table>
+
+    <h3>Commit message format</h3>
+    <pre><code><span class="cm"># Format from CLAUDE.md:</span>
+type: description
+
+<span class="cm"># Types: feat · fix · docs · style · refactor · perf · test · chore</span>
+
+<span class="cm"># Examples:</span>
+feat: add per-individual Traits dataclass to Organism
+feat: implement Herbivore.act with perception-based flee logic
+test: add test for herbivore fleeing visible predator
+refactor: extract Plant and Herbivore into separate subclasses
+docs: update SPEC with language strategy section
+fix: predator moves to prey cell before calling _dead</code></pre>
+
+    <h3>When to branch vs commit on main</h3>
+    <table>
+      <tr><th>Situation</th><th>Action</th></tr>
+      <tr><td>Single-file, small change (docs, config, bug fix)</td><td>Commit directly on main</td></tr>
+      <tr><td>Multi-file feature taking more than one session</td><td>Feature branch, merge when complete and tested</td></tr>
+      <tr><td>Architectural refactor (agent-based, Traits)</td><td>Feature branch — refactors break things mid-way</td></tr>
+      <tr><td>Experiment with an idea that might be discarded</td><td>Feature branch — easy to abandon without polluting main</td></tr>
+    </table>
+  </section>
+
+  <!-- REFACTOR RULES -->
+  <section id="refactor">
+    <h2>Refactor Rules</h2>
+    <p>Refactoring is restructuring existing code without changing behaviour. It is separate from adding features. Mixing the two makes both harder and produces unreadable commits.</p>
+
+    <div class="card-grid">
+      <div class="card" style="border-color:#e94560;">
+        <h3>Never mix refactor + feature</h3>
+        <ul>
+          <li>Do the refactor first, commit it, confirm all tests pass</li>
+          <li>Then add the new feature on top of the clean structure</li>
+          <li>If you find yourself refactoring while implementing — stop, commit the feature first even if messy, then refactor separately</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#27ae60;">
+        <h3>Safe refactor checklist</h3>
+        <ul>
+          <li>All tests pass before you start</li>
+          <li>All tests pass after each step</li>
+          <li>Behaviour is identical — only structure changed</li>
+          <li>Committed with type <code>refactor:</code> not <code>feat:</code></li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#3498db;">
+        <h3>Agent-based refactor plan</h3>
+        <ul>
+          <li>Step 1: Add Traits dataclass, age to Organism — tests pass</li>
+          <li>Step 2: Add base act() to Organism — tests pass</li>
+          <li>Step 3: Create Plant subclass, move _step_plant logic — tests pass</li>
+          <li>Step 4: Create Herbivore subclass, move logic — tests pass</li>
+          <li>Step 5: Create Predator subclass, move logic — tests pass</li>
+          <li>Step 6: Simplify step() to call organism.act(self) — tests pass</li>
+          <li>One commit per step — never all at once</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:#9b59b6;">
+        <h3>When NOT to refactor</h3>
+        <ul>
+          <li>When you are mid-feature — finish first</li>
+          <li>When tests are failing — fix them first</li>
+          <li>When the refactor has no concrete benefit — don't clean for cleanliness' sake</li>
+          <li>When it is driven by a future requirement that may never arrive — YAGNI</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- RISKS -->
+  <section id="risks">
+    <h2>Risks & Mitigations</h2>
+    <table>
+      <tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr>
+      <tr>
+        <td><strong>Agent refactor breaks simulation balance</strong></td>
+        <td>High</td>
+        <td>Refactor in 6 isolated steps, run simulation visually after each. Keep old parameters until balance confirmed.</td>
+      </tr>
+      <tr>
+        <td><strong>Ecosystem always collapses (all species die)</strong></td>
+        <td>High</td>
+        <td>Tune parameters (starting counts, energy values) after each phase. Use population chart to diagnose which species crashes first and why.</td>
+      </tr>
+      <tr>
+        <td><strong>Performance too slow for large grids</strong></td>
+        <td>Medium</td>
+        <td>Profile before optimising. NumPy vectorisation is the first step, Rust only if NumPy is insufficient.</td>
+      </tr>
+      <tr>
+        <td><strong>Genetic signals drowned by noise</strong></td>
+        <td>Medium</td>
+        <td>Run longer simulations (1000+ ticks), multiple replicates. Use rolling averages on trait means to smooth tick-to-tick noise.</td>
+      </tr>
+      <tr>
+        <td><strong>Weather system makes ecosystem unstable</strong></td>
+        <td>Medium</td>
+        <td>Add weather gradually — start with seasons only, then add rain/drought, then full pressure system. Validate each layer before adding the next.</td>
+      </tr>
+      <tr>
+        <td><strong>Spec diverges from implementation</strong></td>
+        <td>Medium</td>
+        <td>Update SPEC.html at the start of each phase, not at the end. If you build something different from the spec, update the spec immediately.</td>
+      </tr>
+      <tr>
+        <td><strong>YAML species config gets inconsistent</strong></td>
+        <td>Low</td>
+        <td>Write a schema validator for the YAML format before building the data-driven species system.</td>
+      </tr>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  Pixel Ecosystem — Plan &nbsp;·&nbsp;
+  <a href="SPEC.html" style="color:#f6d860;">← Spec</a> &nbsp;·&nbsp;
+  <a href="EXPERIMENT.html" style="color:#f6d860;">Experiment →</a>
+</footer>
+
+</body>
+</html>
